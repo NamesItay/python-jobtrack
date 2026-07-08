@@ -1,48 +1,30 @@
 # JobTrack — Python CLI Job Application Tracker
 
-JobTrack is a small command-line application for tracking job applications.  
-It is designed as a clean portfolio project: simple enough to explain, but structured like a real Python project.
+JobTrack is a command-line application for tracking job applications.
 
-## What the project does
+It allows users to add job applications, update their status, search existing applications, view statistics, and export data to CSV.
 
-The app lets you:
+The project uses a modular Python structure with separate layers for the CLI, business logic, data model, and SQLite database access.
 
-- Add a job application
-- List all applications
-- Filter applications by status
-- Update an application's status
-- Search by company or role
-- Show statistics by status
-- Export the data to CSV
+---
 
-The data is saved locally in a SQLite database under `data/jobtrack.db`.
+## Features
 
-## Why this is a good project to show an employer
+- Add new job applications
+- List all saved applications
+- Update application status
+- Search applications by company, role, or status
+- View statistics by application status
+- Export applications to a CSV file
+- Store data locally using SQLite
+- Run unit tests with `unittest`
 
-This project demonstrates:
+---
 
-- Python project structure using `src/`
-- CLI development with `argparse`
-- SQLite persistence with `sqlite3`
-- Data validation using a `dataclass`
-- Separation of concerns:
-  - `cli.py` handles user commands
-  - `service.py` handles business logic
-  - `database.py` handles SQLite setup
-  - `models.py` defines the data model
-  - `utils.py` contains helper functions
-- Unit tests with `unittest`
-- CSV export
-- Error handling and input validation
-- No external dependencies
-
-## Folder structure
+## Project Structure
 
 ```text
 python-jobtrack/
-├── Makefile
-├── README.md
-├── pyproject.toml
 ├── data/
 │   └── .gitkeep
 ├── src/
@@ -53,38 +35,59 @@ python-jobtrack/
 │       ├── models.py
 │       ├── service.py
 │       └── utils.py
-└── tests/
-    └── test_service.py
+├── tests/
+│   └── test_service.py
+├── Makefile
+├── README.md
+├── pyproject.toml
+└── .gitignore
 ```
 
-## How to run
+---
 
-From the project root:
+## Installation
+
+This project uses only Python standard-library modules.
+
+No external dependencies are required.
+
+Recommended Python version:
+
+```bash
+python3 --version
+```
+
+---
+
+## Run Tests
 
 ```bash
 make test
 ```
 
-Run a demo:
+This runs the unit tests located in the `tests/` directory.
+
+---
+
+## Run Demo
 
 ```bash
 make demo
 ```
 
-Or run commands manually:
+The demo adds sample job applications, lists them, and prints status statistics.
+
+---
+
+## Usage
+
+All commands should be run from the project root:
 
 ```bash
-PYTHONPATH=src python3 -m jobtrack.cli add --company Google --role "Software Intern" --status APPLIED --date 2026-07-08
-PYTHONPATH=src python3 -m jobtrack.cli list
-PYTHONPATH=src python3 -m jobtrack.cli update-status 1 INTERVIEW
-PYTHONPATH=src python3 -m jobtrack.cli search Google
-PYTHONPATH=src python3 -m jobtrack.cli stats
-PYTHONPATH=src python3 -m jobtrack.cli export data/applications.csv
+PYTHONPATH=src python3 -m jobtrack.cli
 ```
 
-## Main commands
-
-### Add application
+### Add an application
 
 ```bash
 PYTHONPATH=src python3 -m jobtrack.cli add \
@@ -92,7 +95,6 @@ PYTHONPATH=src python3 -m jobtrack.cli add \
   --role "Software Intern" \
   --status APPLIED \
   --date 2026-07-08 \
-  --link "https://careers.google.com" \
   --notes "Applied through careers page"
 ```
 
@@ -102,25 +104,19 @@ PYTHONPATH=src python3 -m jobtrack.cli add \
 PYTHONPATH=src python3 -m jobtrack.cli list
 ```
 
-### List only interviews
-
-```bash
-PYTHONPATH=src python3 -m jobtrack.cli list --status INTERVIEW
-```
-
-### Update status
+### Update application status
 
 ```bash
 PYTHONPATH=src python3 -m jobtrack.cli update-status 1 INTERVIEW
 ```
 
-### Search
+### Search applications
 
 ```bash
-PYTHONPATH=src python3 -m jobtrack.cli search backend
+PYTHONPATH=src python3 -m jobtrack.cli search Google
 ```
 
-### Statistics
+### Show statistics
 
 ```bash
 PYTHONPATH=src python3 -m jobtrack.cli stats
@@ -132,92 +128,43 @@ PYTHONPATH=src python3 -m jobtrack.cli stats
 PYTHONPATH=src python3 -m jobtrack.cli export data/applications.csv
 ```
 
-## Valid statuses
+---
+
+## Application Statuses
+
+Supported statuses:
 
 ```text
-INTERESTED
 APPLIED
 INTERVIEW
 OFFER
 REJECTED
+WITHDRAWN
 ```
 
-## How the code works
+---
 
-### `models.py`
+## Technical Details
 
-Defines the `Application` dataclass.  
-The `Application.create()` method validates the input before the app stores it.
+The project is divided into clear modules:
 
-It checks:
+- `cli.py` handles command-line arguments and user interaction
+- `models.py` defines the job application data structure
+- `database.py` handles SQLite database operations
+- `service.py` contains the main application logic
+- `utils.py` contains helper functions
+- `test_service.py` tests the business logic
 
-- Company is not empty
-- Role is not empty
-- Status is valid
-- Date is in `YYYY-MM-DD` format
+SQLite is used for local persistence.  
+The database file is created automatically inside the `data/` directory when the application runs.
 
-### `database.py`
+---
 
-Responsible for connecting to SQLite and creating the table if needed.
+## Technologies
 
-The table is created only once:
-
-```sql
-CREATE TABLE IF NOT EXISTS applications (...)
-```
-
-This means the app can run even if the database file does not exist yet.
-
-### `service.py`
-
-Contains the business logic:
-
-- Add application
-- List applications
-- Update status
-- Search
-- Generate statistics
-- Export CSV
-
-This file does not know anything about command-line arguments.  
-That makes it easy to test.
-
-### `cli.py`
-
-Uses `argparse` to convert terminal commands into function calls.
-
-For example:
-
-```bash
-jobtrack add --company Google --role "Software Intern"
-```
-
-is translated into:
-
-```python
-Application.create(...)
-add_application(...)
-```
-
-### `tests/test_service.py`
-
-Uses Python's built-in `unittest` module.  
-Each test uses a temporary database, so tests do not affect real data.
-
-## Interview explanation
-
-You can explain the project like this:
-
-> I built a command-line job application tracker in Python. The project uses a clean `src/` structure and separates the CLI layer from the business logic and database layer. The app stores data in SQLite, validates user input with a dataclass, supports searching, status updates, statistics, and CSV export. I also added unit tests that run against a temporary database, so the core logic can be tested safely without touching real user data.
-
-## Possible improvements
-
-Good follow-up ideas if an interviewer asks how you would improve it:
-
-- Add a web interface with Flask or FastAPI
-- Add deadlines and reminders
-- Add pagination for large result sets
-- Add update/delete commands
-- Add JSON export
-- Add GitHub Actions CI to run tests automatically
-- Add type checking with `mypy`
+- Python 3
+- SQLite
+- `argparse`
+- `dataclasses`
+- `unittest`
+- Makefile
