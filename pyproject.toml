@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jobtrack"
+version = "1.0.0"
+description = "A small command-line job application tracker written in Python."
+requires-python = ">=3.10"
+authors = [{ name = "Itay Horesh" }]
+
+[project.scripts]
+jobtrack = "jobtrack.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
